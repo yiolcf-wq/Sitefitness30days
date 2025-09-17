@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фитнес на 30 дней</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7f8;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #ff7043, #ff9800);
+  color: white;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.progress-outer {
+  width: 90%;
+  height: 20px;
+  background: #ddd;
+  margin: 20px auto;
+  border-radius: 10px;
+}
+
+.progress-inner {
+  height: 100%;
+  background: #4caf50;
+  border-radius: 10px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+#todayLabel {
+  text-align: center;
+  font-size: 18px;
+  margin: 10px 0;
+}
+
+#exList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px;
+}
+
+.ex {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  font-size: 14px;
+}
+
+.ex img {
+  width: 60px;
+  height: 60px;
+  margin-right: 12px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+#dayList {
+  display: flex;
+  overflow-x: auto;
+  padding: 10px;
+  gap: 10px;
+}
+
+.day {
+  min-width: 120px;
+  flex: 0 0 auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  text-align: center;
+  padding: 15px 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.2s;
+}
+
+.day.completed {
+  background: #c8e6c9;
+}
+
+.day.active {
+  border: 3px solid #ff7043;
+  transform: scale(1.05);
+}
+
+#doneBtn {
+  display: block;
+  width: 90%;
+  margin: 15px auto;
+  padding: 12px;
+  background: #ff7043;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  transition: background 0.2s;
+}
+
+#doneBtn.completed {
+  background: #4caf50;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  background: #ff7043;
+  color: white;
+  font-size: 14px;
+}
+
+/* Медиазапрос для маленьких экранов */
+@media (max-width: 480px) {
+  header h1 {
+    font-size: 22px;
+  }
+  header p {
+    font-size: 14px;
+  }
+  .ex {
+    font-size: 12px;
+  }
+  .ex img {
+    width: 50px;
+    height: 50px;
+  }
+  #dayList .day {
+    min-width: 100px;
+    padding: 12px 8px;
+  }
+  #doneBtn {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Фитнес на 30 дней 💪</h1>
+  <p>Твоя программа тренировок дома</p>
+</header>
+
+<div class="progress-outer">
+  <div class="progress-inner" id="progressBar"></div>
+</div>
+
+<h2 id="todayLabel">Сегодня: День 1</h2>
+
+<div id="exList"></div>
+
+<button id="doneBtn">Сделано</button>
+
+<div id="dayList"></div>
+
+<footer>Сделано с энергией и 🔥</footer>
+
+<script>
+const DAYS = 30;
+let plan;
+
+// Загружаем сохранённый план или создаём новый
+const savedPlan = localStorage.getItem('fitnessPlan');
+plan = savedPlan ? JSON.parse(savedPlan) : createDefaultPlan();
+
+let currentDay = 1;
+
+function createDefaultPlan(){
+  const plan=[];
+  for(let i=1;i<=DAYS;i++){
+    let type=(i%7===0)?'Восстановление':(i%2===1)?'Силовая':'Кардио';
+    plan.push({day:i,type,completed:false,exercises:generateExercisesForDay(i)});
+  }
+  return plan;
+}
+
+function generateExercisesForDay(i){
+  const warm={name:'Разминка (5–7 мин)',img:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200'};
+  const stretch={name:'Растяжка (6 мин)',img:'https://images.unsplash.com/photo-1599058917212-d750089bc07a?w=200'};
+  const main=[];
+  if(i%7===0){
+    main.push({name:'Лёгкая йога или прогулка',img:'https://images.unsplash.com/photo-1593811167562-9e9a3e0a0e06?w=200'});
+  }else if(i%2===1){
+    main.push({name:'Отжимания',img:'https://images.unsplash.com/photo-1599058917767-d7c8cfd2bdeb?w=200'});
+    main.push({name:'Приседания',img:'https://images.unsplash.com/photo-1599058917208-835f3db0c812?w=200'});
+    main.push({name:'Планка',img:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200'});
+  }else{
+    main.push({name:'Бёрпи',img:'https://images.unsplash.com/photo-1607968565043-43a2b6e7e16c?w=200'});
+    main.push({name:'Скакалка',img:'https://images.unsplash.com/photo-1605902711622-cfb43c4437d1?w=200'});
+    main.push({name:'Альпинисты (Mountain climbers)',img:'https://images.unsplash.com/photo-1605296867424-35fc25c40b1b?w=200'});
+  }
+  return [warm,...main,stretch];
+}
+
+function renderDays(){
+  const el = document.getElementById('dayList');
+  el.innerHTML = '';
+  plan.forEach(d=>{
+    const div = document.createElement('div');
+    div.className = 'day' + (d.completed?' completed':'') + (d.day===currentDay?' active':'');
+    div.innerHTML = `<div>День ${d.day}<br><small>${d.type}</small></div>`;
+    div.addEventListener('click', () => {
+      currentDay = d.day;
+      renderExercises();
+      renderDays();
+    });
+    el.appendChild(div);
+  });
+}
+
+function renderExercises(){
+  const d = plan[currentDay-1];
+  document.getElementById('todayLabel').textContent = `Сегодня: День ${d.day} — ${d.type}`;
+  const el = document.getElementById('exList');
+  el.innerHTML = '';
+  d.exercises.forEach(ex => {
+    const div = document.createElement('div'); div.className='ex';
+    div.innerHTML = `<img src="${ex.img}" alt="">
+                     <div><b>${ex.name}</b></div>`;
+    el.appendChild(div);
+  });
+
+  // Обновляем кнопку "Сделано"
+  const doneBtn = document.getElementById('doneBtn');
+  if(d.completed){
+    doneBtn.textContent = 'Сделано';
+    doneBtn.classList.add('completed');
+  } else {
+    doneBtn.textContent = 'Отметить день';
+    doneBtn.classList.remove('completed');
+  }
+}
+
+function renderProgress(){
+  const done = plan.filter(p => p.completed).length;
+  document.getElementById('progressBar').style.width = (done/DAYS*100)+'%';
+}
+
+// Кнопка “Сделано”
+document.getElementById('doneBtn').addEventListener('click', () => {
+  const d = plan[currentDay-1];
+  d.completed = !d.completed;
+  localStorage.setItem('fitnessPlan', JSON.stringify(plan));
+  renderExercises();
+  renderDays();
+  renderProgress();
+});
+
+// Свайпы для смены дня
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.getElementById('exList').addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+
+document.getElementById('exList').addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  handleSwipe();
+});
+
+function handleSwipe(){
+  const diff = touchEndX - touchStartX;
+  if(diff > 50){ // свайп вправо → предыдущий день
+    if(currentDay > 1) currentDay--;
+  } else if(diff < -50){ // свайп влево → следующий день
+    if(currentDay < DAYS) currentDay++;
+  }
+  renderExercises();
+  renderDays();
+}
+
+renderDays();
+renderExercises();
+renderProgress();
+</script>
+
+</body>
+</html>
+
+
